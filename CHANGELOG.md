@@ -4,6 +4,12 @@ This repo ships independent Claude Code plugins. Version headings use values fro
 
 Entries are sorted by plugin version date, newest first.
 
+## thinking-tools v1.2.4 - 2026-12-13
+
+### Bug Fixes
+
+- ask-codex: no longer passes `-c stream_idle_timeout_ms=600000`. Codex CLI 0.177 rejects unknown `-c` keys, so the skill failed before codex started. The key never had an effect: codex reads it only inside `model_providers.<id>`, and the built-in `openai` provider cannot be overridden there
+
 ## planning v3.12.1 - 2026-11-18
 
 ### Bug Fixes
