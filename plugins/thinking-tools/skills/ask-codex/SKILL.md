@@ -168,7 +168,6 @@ Run codex in background (it takes 2-5 minutes for complex analysis):
 codex exec ${CODEX_MODEL:+--model=$CODEX_MODEL} \
   --sandbox read-only \
   -c model_reasoning_effort="xhigh" \
-  -c stream_idle_timeout_ms=600000 \
   "prompt here" < /dev/null
 ```
 
@@ -255,6 +254,5 @@ Parse the JSON output and present findings sorted by severity, filtered by confi
 
 - **Codex not found**: `which codex` — install via `npm install -g @openai/codex`
 - **Authentication**: `codex login` if getting auth errors
-- **Timeout**: increase `stream_idle_timeout_ms` for complex analyses
 - **Off-target response**: refine prompt with more specific file:line references
 - **Hangs on "Reading additional input from stdin…"**: the invocation is missing the `< /dev/null` stdin redirect — add it (see Step 4).
