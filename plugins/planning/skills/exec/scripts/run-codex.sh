@@ -32,10 +32,7 @@ args+=("--sandbox" "read-only")
 if [ "${CODEX_NO_OVERRIDES:-}" != 1 ]; then
     # model comes from the user's codex config unless CODEX_MODEL is set
     [ -n "${CODEX_MODEL:-}" ] && args+=("-c" "model=$CODEX_MODEL")
-    args+=(
-        "-c" "model_reasoning_effort=xhigh"
-        "-c" "stream_idle_timeout_ms=3600000"
-    )
+    args+=("-c" "model_reasoning_effort=xhigh")
 fi
 
 # stdin redirected from /dev/null: codex exec reads stdin to append a
