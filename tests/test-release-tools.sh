@@ -234,7 +234,6 @@ run_capture "$CV_NO_TAG" bash "$CALC_VERSION" patch
 assert_exit_nonzero "calc-version/invalid-type: exits non-zero without tags" "$cap_rc"
 assert_contains "calc-version/invalid-type: names the type on stderr without tags" "$cap_err" "invalid type: patch"
 
-# test 6: the capitalized labels the release skill offers -> same versions as lowercase
 echo ""
 echo "test 6: capitalized release types -> accepted"
 output="$(cd "$CV_NO_TAG" && bash "$CALC_VERSION" Major)"
