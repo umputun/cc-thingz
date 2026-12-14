@@ -1,12 +1,12 @@
 #!/bin/bash
 # calculate new semantic version from last tag
 # usage: calc-version.sh <release_type>
-# release_type: major, minor, hotfix
+# release_type: major, minor, hotfix, in any case
 # outputs: new version (e.g., v1.2.3)
 
 set -e
 
-release_type="$1"
+release_type=$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')
 
 if [ -z "$release_type" ]; then
     echo "error: release type required (major, minor, hotfix)" >&2
@@ -25,7 +25,7 @@ if [ -z "$last_tag" ]; then
         major) echo "v1.0.0" ;;
         minor) echo "v0.1.0" ;;
         hotfix) echo "v0.0.1" ;;
-        *) echo "error: invalid type: $release_type" >&2; exit 1 ;;
+        *) echo "error: invalid type: $1" >&2; exit 1 ;;
     esac
     exit 0
 fi
@@ -46,5 +46,5 @@ case "$release_type" in
     major) echo "v$((major + 1)).0.0" ;;
     minor) echo "v${major}.$((minor + 1)).0" ;;
     hotfix) echo "v${major}.${minor}.$((patch + 1))" ;;
-    *) echo "error: invalid type: $release_type" >&2; exit 1 ;;
+    *) echo "error: invalid type: $1" >&2; exit 1 ;;
 esac
