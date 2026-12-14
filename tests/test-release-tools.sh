@@ -235,6 +235,24 @@ assert_exit_nonzero "calc-version/invalid-type: exits non-zero without tags" "$c
 assert_contains "calc-version/invalid-type: names the type on stderr without tags" "$cap_err" "invalid type: patch"
 
 echo ""
+echo "test 6: capitalized release types -> accepted"
+output="$(cd "$CV_NO_TAG" && bash "$CALC_VERSION" Major)"
+assert_output "calc-version/no-tag: Major -> v1.0.0" "v1.0.0" "$output"
+output="$(cd "$CV_NO_TAG" && bash "$CALC_VERSION" Minor)"
+assert_output "calc-version/no-tag: Minor -> v0.1.0" "v0.1.0" "$output"
+output="$(cd "$CV_NO_TAG" && bash "$CALC_VERSION" Hotfix)"
+assert_output "calc-version/no-tag: Hotfix -> v0.0.1" "v0.0.1" "$output"
+output="$(cd "$CV_TAGGED" && bash "$CALC_VERSION" Major)"
+assert_output "calc-version/tagged: Major -> v2.0.0" "v2.0.0" "$output"
+output="$(cd "$CV_TAGGED" && bash "$CALC_VERSION" Minor)"
+assert_output "calc-version/tagged: Minor -> v1.3.0" "v1.3.0" "$output"
+output="$(cd "$CV_TAGGED" && bash "$CALC_VERSION" Hotfix)"
+assert_output "calc-version/tagged: Hotfix -> v1.2.4" "v1.2.4" "$output"
+run_capture "$CV_TAGGED" bash "$CALC_VERSION" Patch
+assert_exit_nonzero "calc-version/invalid-type: capitalized type exits non-zero" "$cap_rc"
+assert_contains "calc-version/invalid-type: names the type as given on stderr" "$cap_err" "invalid type: Patch"
+
+echo ""
 echo "testing detect-platform.sh"
 echo "=========================="
 

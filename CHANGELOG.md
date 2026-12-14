@@ -4,6 +4,12 @@ This repo ships independent Claude Code plugins. Version headings use values fro
 
 Entries are sorted by plugin version date, newest first.
 
+## release-tools v2.0.9 - 2026-12-14
+
+### Bug Fixes
+
+- `calc-version.sh` accepts the release type in any case. The release skill asks for `Hotfix`, `Minor` or `Major`, but the script matched only lowercase, so passing the chosen label as is stopped the release at the version step with `error: invalid type: Hotfix`. The error message still shows the type exactly as given
+
 ## planning v3.12.2 - 2026-12-13
 
 ### Bug Fixes
