@@ -604,6 +604,23 @@ if [ -n "$tag_line" ] && [ -n "$push_line" ] && [ -n "$forge_line" ] && \
 fi
 assert_output "release-workflow/tag: tag is pushed before release creation" "tag-push-release" "$tag_order"
 
+# test 12f: the existing-tag guard echoed and exited 0, so the workflow went on past Step 5
+echo ""
+echo "test 12f: existing-tag guard exits non-zero only for an existing tag"
+tag_guard="$(awk '/^Verify tag doesn.t already exist/{f=1; next} f && /^```bash/{b=1; next} b && /^```/{exit} b' "$RELEASE_SKILL")"
+assert_contains "release-workflow/tag-guard: guard block found in the skill" "$tag_guard" "already exists"
+TG_REPO="$(mk_tmp)"
+make_git_repo "$TG_REPO"
+git -C "$TG_REPO" tag v1.2.3
+git -C "$TG_REPO" branch v1.3.0
+run_capture "$TG_REPO" env new_version=v1.2.3 bash -c "$tag_guard"
+assert_exit_nonzero "release-workflow/tag-guard: existing tag exits non-zero" "$cap_rc"
+assert_contains "release-workflow/tag-guard: names the tag on stderr" "$cap_err" "tag v1.2.3 already exists"
+run_capture "$TG_REPO" env new_version=v1.2.4 bash -c "$tag_guard"
+assert_output "release-workflow/tag-guard: absent tag exits zero" "0" "$cap_rc"
+run_capture "$TG_REPO" env new_version=v1.3.0 bash -c "$tag_guard"
+assert_output "release-workflow/tag-guard: same-named branch without a tag exits zero" "0" "$cap_rc"
+
 # test 13: missing platform argument -> error
 echo ""
 echo "test 13: missing platform argument -> error"

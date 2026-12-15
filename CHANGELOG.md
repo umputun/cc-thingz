@@ -4,6 +4,12 @@ This repo ships independent Claude Code plugins. Version headings use values fro
 
 Entries are sorted by plugin version date, newest first.
 
+## release-tools v2.0.10 - 2026-12-15
+
+### Bug Fixes
+
+- The release skill stops when the calculated version is already tagged. The check printed an error but let the workflow go on, so it committed a changelog entry for that version and asked to confirm a release that the tag step would then refuse. It now exits non-zero and tells the agent to abort, and only a tag counts, not a branch with the same name
+
 ## release-tools v2.0.9 - 2026-12-14
 
 ### Bug Fixes

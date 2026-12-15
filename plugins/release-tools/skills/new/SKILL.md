@@ -84,10 +84,14 @@ new_version=$(bash ${CLAUDE_PLUGIN_ROOT}/skills/new/scripts/calc-version.sh <rel
 
 Verify tag doesn't already exist:
 ```bash
-if git rev-parse "$new_version" &>/dev/null; then
-    echo "error: tag $new_version already exists"
+if git rev-parse -q --verify "refs/tags/$new_version" >/dev/null; then
+    echo "error: tag $new_version already exists" >&2
+    exit 1
 fi
 ```
+
+If the tag exists, report the error to the user and abort the workflow - do not continue
+to Step 6.
 
 ### Step 6: Generate Release Notes
 
