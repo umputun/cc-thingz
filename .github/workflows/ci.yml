@@ -17,6 +17,9 @@ jobs:
       - name: Validate YAML frontmatter in markdown files
         run: python3 .github/scripts/check-frontmatter.py .
 
+      - name: Check that ${CLAUDE_PLUGIN_ROOT} paths in plugin files exist
+        run: python3 .github/scripts/check-plugin-paths.py .
+
       - name: ShellCheck
         run: |
           find . -name '*.sh' -not -path './.git/*' -print0 | xargs -0 shellcheck
@@ -50,3 +53,4 @@ jobs:
           python3 plugins/planning/scripts/plan-annotate.py --test
           python3 plugins/review/skills/git-review/scripts/git-review.py --test
           python3 .github/scripts/check-frontmatter.py --test
+          python3 .github/scripts/check-plugin-paths.py --test
