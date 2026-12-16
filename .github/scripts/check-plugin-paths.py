@@ -40,8 +40,9 @@ def check_tree(root: str = ".") -> list[tuple[str, int, str]]:
             if path.suffix not in (".md", ".json") or not path.is_file():
                 continue
             for lineno, rel in find_refs(path.read_text()):
-                target = (plugin / rel).resolve()
-                if not target.is_relative_to(plugin) or not target.exists():
+                # existence is checked on the path as written: resolve() drops a missing "old/.."
+                target = plugin / rel
+                if not target.exists() or not target.resolve().is_relative_to(plugin):
                     failures.append((str(path), lineno, rel))
     return failures
 
@@ -61,7 +62,6 @@ def main(argv: list[str]) -> int:
 
 
 def run_tests() -> None:
-    """run embedded unit tests."""
     import tempfile
     import unittest
 
@@ -129,6 +129,12 @@ def run_tests() -> None:
                 self.write(root, "plugins/one/scripts/run.sh", "")
                 self.write(root, "plugins/two/SKILL.md", "sh ${CLAUDE_PLUGIN_ROOT}/../one/scripts/run.sh\n")
                 self.assertEqual([f[2] for f in check_tree(root)], ["../one/scripts/run.sh"])
+
+        def test_missing_directory_before_parent_reported(self) -> None:
+            with tempfile.TemporaryDirectory() as root:
+                self.write(root, "plugins/one/run.sh", "")
+                self.write(root, "plugins/one/SKILL.md", "sh ${CLAUDE_PLUGIN_ROOT}/old/../run.sh\n")
+                self.assertEqual([f[2] for f in check_tree(root)], ["old/../run.sh"])
 
         def test_parent_of_plugin_reported(self) -> None:
             with tempfile.TemporaryDirectory() as root:
