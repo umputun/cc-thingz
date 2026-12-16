@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """check-plugin-paths.py - verify that ${CLAUDE_PLUGIN_ROOT} paths in plugin files exist.
 
-scans every .md and .json file under plugins/<name>/ for ${CLAUDE_PLUGIN_ROOT}/<path> and
-checks that plugins/<name>/<path> exists. a moved script leaves such a reference pointing
-nowhere, and nothing else fails until the skill or hook runs on a user's machine.
+scans every .md and .json file under plugins/<name>/ for ${CLAUDE_PLUGIN_ROOT}/<path> (also the
+quoted "${CLAUDE_PLUGIN_ROOT}"/<path> and unbraced $CLAUDE_PLUGIN_ROOT/<path> forms) and checks that
+<path> exists inside plugins/<name>/. a moved script leaves such a reference pointing nowhere, and
+nothing else fails until the skill or hook runs on a user's machine. a path that leaves the plugin
+directory fails too: each plugin is installed on its own, so a sibling plugin is not there.
 
 usage:
     check-plugin-paths.py [root]     check tree (default: current directory)
@@ -14,7 +16,10 @@ import re
 import sys
 from pathlib import Path
 
-REF_RE = re.compile(r"\$\{CLAUDE_PLUGIN_ROOT\}/([A-Za-z0-9_./-]+)")
+# the optional quote, escaped or not, covers "${CLAUDE_PLUGIN_ROOT}"/<path> in markdown and json
+REF_RE = re.compile(r'\$(?:\{CLAUDE_PLUGIN_ROOT\}|CLAUDE_PLUGIN_ROOT\b)(?:\\?")?/([A-Za-z0-9_./-]+)')
+# one full stop ending a sentence, never the second dot of a ".." segment
+FULL_STOP_RE = re.compile(r"(?<!\.)\.$")
 
 
 def find_refs(content: str) -> list[tuple[int, str]]:
@@ -22,8 +27,7 @@ def find_refs(content: str) -> list[tuple[int, str]]:
     refs = []
     for lineno, line in enumerate(content.splitlines(), 1):
         for m in REF_RE.finditer(line):
-            # a reference that ends a sentence picks up the full stop
-            refs.append((lineno, m.group(1).rstrip(".")))
+            refs.append((lineno, FULL_STOP_RE.sub("", m.group(1))))
     return refs
 
 
@@ -31,12 +35,13 @@ def check_tree(root: str = ".") -> list[tuple[str, int, str]]:
     """check every plugin under root/plugins. returns (file, line, missing path) triples."""
     failures = []
     plugins = Path(root) / "plugins"
-    for plugin in sorted(p for p in plugins.iterdir() if p.is_dir()):
+    for plugin in sorted(p.resolve() for p in plugins.iterdir() if p.is_dir()):
         for path in sorted(plugin.rglob("*")):
             if path.suffix not in (".md", ".json") or not path.is_file():
                 continue
             for lineno, rel in find_refs(path.read_text()):
-                if not (plugin / rel).exists():
+                target = (plugin / rel).resolve()
+                if not target.is_relative_to(plugin) or not target.exists():
                     failures.append((str(path), lineno, rel))
     return failures
 
@@ -48,7 +53,7 @@ def main(argv: list[str]) -> int:
 
     failures = check_tree(argv[0] if argv else ".")
     for path, lineno, rel in failures:
-        print(f"FAIL: {path}:{lineno}: ${{CLAUDE_PLUGIN_ROOT}}/{rel} does not exist")
+        print(f"FAIL: {path}:{lineno}: ${{CLAUDE_PLUGIN_ROOT}}/{rel} does not exist inside the plugin")
     if failures:
         return 1
     print("all ${CLAUDE_PLUGIN_ROOT} paths resolve")
@@ -71,6 +76,17 @@ def run_tests() -> None:
 
         def test_trailing_full_stop(self) -> None:
             self.assertEqual(find_refs("see ${CLAUDE_PLUGIN_ROOT}/references/rules.md."), [(1, "references/rules.md")])
+
+        def test_quoted_variable(self) -> None:
+            content = '"${CLAUDE_PLUGIN_ROOT}"/scripts/a.sh and "command": "\\"${CLAUDE_PLUGIN_ROOT}\\"/scripts/b.sh"'
+            self.assertEqual(find_refs(content), [(1, "scripts/a.sh"), (1, "scripts/b.sh")])
+
+        def test_unbraced_variable(self) -> None:
+            content = 'sh $CLAUDE_PLUGIN_ROOT/scripts/run.sh "$CLAUDE_PLUGIN_ROOT"/scripts/b.sh $CLAUDE_PLUGIN_ROOTS/x.sh'
+            self.assertEqual(find_refs(content), [(1, "scripts/run.sh"), (1, "scripts/b.sh")])
+
+        def test_parent_segment_kept(self) -> None:
+            self.assertEqual(find_refs("cd ${CLAUDE_PLUGIN_ROOT}/.."), [(1, "..")])
 
         def test_bare_variable_ignored(self) -> None:
             self.assertEqual(find_refs("use `${CLAUDE_PLUGIN_ROOT}` for path resolution"), [])
@@ -107,6 +123,17 @@ def run_tests() -> None:
                 self.write(root, "plugins/one/scripts/run.sh", "")
                 self.write(root, "plugins/two/SKILL.md", "sh ${CLAUDE_PLUGIN_ROOT}/scripts/run.sh\n")
                 self.assertEqual([f[2] for f in check_tree(root)], ["scripts/run.sh"])
+
+        def test_sibling_plugin_reported(self) -> None:
+            with tempfile.TemporaryDirectory() as root:
+                self.write(root, "plugins/one/scripts/run.sh", "")
+                self.write(root, "plugins/two/SKILL.md", "sh ${CLAUDE_PLUGIN_ROOT}/../one/scripts/run.sh\n")
+                self.assertEqual([f[2] for f in check_tree(root)], ["../one/scripts/run.sh"])
+
+        def test_parent_of_plugin_reported(self) -> None:
+            with tempfile.TemporaryDirectory() as root:
+                self.write(root, "plugins/one/SKILL.md", "see ${CLAUDE_PLUGIN_ROOT}/..\n")
+                self.assertEqual([f[2] for f in check_tree(root)], [".."])
 
         def test_other_file_types_ignored(self) -> None:
             with tempfile.TemporaryDirectory() as root:

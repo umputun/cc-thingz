@@ -437,7 +437,7 @@ When both non-empty files exist, only the project-level file is used. Empty file
 
 ## Checks
 
-CI runs `python3 .github/scripts/check-plugin-paths.py .`, which fails when a `${CLAUDE_PLUGIN_ROOT}/<path>` referenced in a plugin's markdown or `hooks.json` does not exist in that plugin. Run it locally after moving or renaming a plugin file.
+CI runs `python3 .github/scripts/check-plugin-paths.py .`, which fails when a `${CLAUDE_PLUGIN_ROOT}/<path>` referenced in a plugin's `.md` or `.json` file does not exist inside that plugin. Run it locally after moving or renaming a plugin file.
 
 ## Credits
 
