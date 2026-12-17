@@ -50,6 +50,7 @@ Things to make Claude Code even better — hooks, skills, and commands, organize
 - Python scripts include embedded tests run via `--test` flag: `python3 plugins/planning/scripts/plan-annotate.py --test`
 - Shell test scripts live in `tests/`: `bash tests/test-planning-resolve-rules.sh`, `bash tests/test-brainstorm-resolve-rules.sh`. CI runs every `tests/test-*.sh`, so a new file there is picked up automatically
 - CI helper scripts live in `.github/scripts/`. `check-frontmatter.py` validates YAML frontmatter across the repo (`python3 .github/scripts/check-frontmatter.py .`) and carries its own tests (`--test`)
+- `check-plugin-paths.py` fails when a `${CLAUDE_PLUGIN_ROOT}/<path>` in a plugin's `.md` or `.json` file does not exist under that plugin (`python3 .github/scripts/check-plugin-paths.py .`), also with `--test`
 
 ## Plugin Design Constraints
 
