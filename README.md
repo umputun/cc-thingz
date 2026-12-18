@@ -36,7 +36,7 @@ cp -r plugins/brainstorm/references/ ~/.claude/skills/brainstorm/references
 
 Note: when installed manually, update `${CLAUDE_PLUGIN_ROOT}` references inside `brainstorm/SKILL.md` to use `~/.claude/skills/brainstorm` instead.
 
-**review** — skills (review-pr + git-review + writing-style):
+**review** — skills (pr + git-review + writing-style):
 ```bash
 cp -r plugins/review/skills/pr ~/.claude/skills/
 cp -r plugins/review/skills/git-review ~/.claude/skills/
@@ -165,7 +165,7 @@ Guides a 4-phase dialogue to turn ideas into designs:
 
 ### review
 
-PR review, interactive git diff annotation review, and writing style tools. Install together — review-pr uses writing-style for drafting comments.
+PR review, interactive git diff annotation review, and writing style tools. Install together — the pr skill uses writing-style for drafting comments.
 
 | Component | Trigger | Description |
 |-----------|---------|-------------|
@@ -173,7 +173,7 @@ PR review, interactive git diff annotation review, and writing style tools. Inst
 | skill | `/review:git-review [ref]` | Interactive git diff annotation review — editor overlay with feedback loop |
 | skill | `/review:writing-style` | Direct technical communication — anti-AI-speak, brevity, no filler |
 
-**review-pr** — analyzes code quality, architecture, test coverage, and identifies scope creep:
+**pr** — analyzes code quality, architecture, test coverage, and identifies scope creep:
 - **Phase 0** — detects PR vs issue (issues get a simpler comment-only flow)
 - **Phase 1** — fetches PR metadata, discussion history, merge status, and inline suggestions
 - **Phase 1.5** — asks review mode: Full (worktree + tests + linter + architecture) or Quick (diff-only)
@@ -342,7 +342,7 @@ Release workflow tools for creating versioned releases with auto-generated notes
 | skill | `/release-tools:new` | Create GitHub/GitLab/Gitea release with auto-versioning and release notes |
 | skill | `/release-tools:last-tag` | Show commits since the last tag in a formatted table |
 
-**release** — full release workflow: asks release type (hotfix/minor/major), auto-detects platform (GitHub/GitLab/Gitea), calculates semantic version, generates release notes grouped by type (features/improvements/fixes) from merged PRs and commits, updates CHANGELOG if present, shows preview for confirmation, then publishes. Includes helper scripts for platform detection, version calculation, and notes generation.
+**new** — full release workflow: asks release type (hotfix/minor/major), auto-detects platform (GitHub/GitLab/Gitea), calculates semantic version, generates release notes grouped by type (features/improvements/fixes) from merged PRs and commits, updates CHANGELOG if present, shows preview for confirmation, then publishes. Includes helper scripts for platform detection, version calculation, and notes generation.
 
 **last-tag** — shows commits since the last tag in a formatted table with date, author, hash, and description. Detects single vs multiple authors and adjusts table layout. Offers interactive drill-down into individual commit details.
 
