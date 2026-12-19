@@ -60,12 +60,19 @@ platform=$(bash ${CLAUDE_PLUGIN_ROOT}/skills/new/scripts/detect-platform.sh)
 
 ### Step 3: Validate Prerequisites
 
+Verify the working tree is clean:
 ```bash
-# working tree must be clean
 if [ -n "$(git status --porcelain)" ]; then
-    echo "error: uncommitted changes - commit or stash first"
+    echo "error: uncommitted changes - commit or stash first" >&2
+    exit 1
 fi
+```
 
+If the tree is dirty, report the error to the user and abort the workflow - do not continue
+to Step 4. Step 7 commits the changelog with a plain `git commit`, which would also commit
+anything already staged.
+
+```bash
 # sync with remote (--tags ensures all remote tags are fetched)
 git fetch origin --tags
 ```
@@ -248,6 +255,7 @@ After successful creation:
 
 | Case | Handling |
 |------|----------|
+| Uncommitted changes | Error and abort |
 | No previous tags | Default version based on type |
 | Pre-release tag (v1.2.3-rc1) | Strip suffix, use base version |
 | No PRs/MRs found | Show commits only (still with hashes) |
