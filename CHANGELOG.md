@@ -4,6 +4,12 @@ This repo ships independent Claude Code plugins. Version headings use values fro
 
 Entries are sorted by plugin version date, newest first.
 
+## release-tools v2.0.11 - 2026-12-19
+
+### Bug Fixes
+
+- The release skill stops when the working tree has uncommitted changes. The check printed an error but let the workflow go on, so the changelog commit could take unrelated staged changes with it. It now exits non-zero and tells the agent to abort
+
 ## release-tools v2.0.10 - 2026-12-15
 
 ### Bug Fixes

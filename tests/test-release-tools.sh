@@ -621,6 +621,32 @@ assert_output "release-workflow/tag-guard: absent tag exits zero" "0" "$cap_rc"
 run_capture "$TG_REPO" env new_version=v1.3.0 bash -c "$tag_guard"
 assert_output "release-workflow/tag-guard: same-named branch without a tag exits zero" "0" "$cap_rc"
 
+# test 12g: the dirty-tree guard echoed and exited 0, so Step 7 could commit staged changes
+echo ""
+echo "test 12g: dirty-tree guard exits non-zero for any uncommitted change"
+tree_guard="$(awk '/^Verify the working tree is clean/{f=1; next} f && /^```bash/{b=1; next} b && /^```/{exit} b' "$RELEASE_SKILL")"
+assert_contains "release-workflow/tree-guard: guard block found in the skill" "$tree_guard" "uncommitted changes"
+TR_REPO="$(mk_tmp)"
+make_git_repo "$TR_REPO"
+echo "base" >"$TR_REPO/tracked.txt"
+git -C "$TR_REPO" add tracked.txt
+git -C "$TR_REPO" commit -q -m "add tracked"
+run_capture "$TR_REPO" bash -c "$tree_guard"
+assert_output "release-workflow/tree-guard: clean tree exits zero" "0" "$cap_rc"
+echo "staged" >>"$TR_REPO/tracked.txt"
+git -C "$TR_REPO" add tracked.txt
+run_capture "$TR_REPO" bash -c "$tree_guard"
+assert_exit_nonzero "release-workflow/tree-guard: staged change exits non-zero" "$cap_rc"
+assert_contains "release-workflow/tree-guard: reports on stderr" "$cap_err" "error: uncommitted changes"
+git -C "$TR_REPO" reset -q --hard
+echo "unstaged" >>"$TR_REPO/tracked.txt"
+run_capture "$TR_REPO" bash -c "$tree_guard"
+assert_exit_nonzero "release-workflow/tree-guard: unstaged change exits non-zero" "$cap_rc"
+git -C "$TR_REPO" checkout -q -- tracked.txt
+echo "new" >"$TR_REPO/untracked.txt"
+run_capture "$TR_REPO" bash -c "$tree_guard"
+assert_exit_nonzero "release-workflow/tree-guard: untracked file exits non-zero" "$cap_rc"
+
 # test 13: missing platform argument -> error
 echo ""
 echo "test 13: missing platform argument -> error"
