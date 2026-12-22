@@ -297,6 +297,16 @@ else
     assert_output "symlinked data-dir target left untouched" "absent" "absent"
 fi
 
+mkdir -p "$WORK_DIR/rootlink" "$WORK_DIR/root-outside"
+ln -s "$WORK_DIR/root-outside" "$WORK_DIR/rootlink/.claude"
+assert_exit_stderr "refuses a symlinked .claude" 1 "symlinked directory component: .claude" \
+    bash -c "cd '$WORK_DIR/rootlink' && bash '$CUSTOMIZE_SCRIPT' prompts/review.md"
+if [ -e "$WORK_DIR/root-outside/exec-plan" ]; then
+    assert_output "symlinked .claude target left untouched" "absent" "written"
+else
+    assert_output "symlinked .claude target left untouched" "absent" "absent"
+fi
+
 # a data dir with a redundant trailing slash is normalized before use. stripping only
 # one slash leaves it in the destination path and, worse, in the $stop the symlink walk
 # compares against -- the walk then never matches the override root
