@@ -135,6 +135,9 @@ export GIT_COMMITTER_EMAIL="test@example.com"
 export HGRCPATH=/dev/null
 export HGUSER="Test <test@example.com>"
 
+# both change the flags run-codex.sh passes, so a caller's exports would fail the flag assertions
+unset CODEX_MODEL CODEX_NO_OVERRIDES
+
 # helper: init a git repo on a given branch name, seed refs/remotes/origin/HEAD
 # so detect-branch.sh always takes the cached-remote path
 make_git_repo() {
@@ -795,7 +798,7 @@ assert_contains "git: CODEX_MODEL env var overrides model" "$stub_out" "model=gp
 # test 15c: CODEX_NO_OVERRIDES=1 suppresses all -c flags -- for proxies that reject them
 echo ""
 echo "test 15c: CODEX_NO_OVERRIDES=1 suppresses -c overrides"
-stub_out="$(cd "$GIT_RC" && CODEX_NO_OVERRIDES=1 PATH="$STUB_DIR:$PATH" bash "$RUN_CODEX" "hello prompt")"
+stub_out="$(cd "$GIT_RC" && CODEX_NO_OVERRIDES=1 CODEX_MODEL=gpt-5.6 PATH="$STUB_DIR:$PATH" bash "$RUN_CODEX" "hello prompt")"
 assert_not_contains "git: no -c model= when CODEX_NO_OVERRIDES=1" "$stub_out" "model="
 assert_not_contains "git: no -c model_reasoning_effort= when CODEX_NO_OVERRIDES=1" "$stub_out" "model_reasoning_effort"
 # non -c args (exec / --sandbox / prompt) must still be there
