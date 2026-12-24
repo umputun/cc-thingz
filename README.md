@@ -232,7 +232,7 @@ The overlay popup size is configurable via env vars:
 | `REVDIFF_POPUP_WIDTH` | Tmux/Zellij popup width (e.g., `100%`, `80%`) | `90%` |
 | `REVDIFF_POPUP_HEIGHT` | Tmux/Zellij popup height / wezterm split percent | `90%` |
 
-Run tests: `python3 plugins/planning/scripts/plan-annotate.py --test`
+Run tests: `python3 plugins/planning/scripts/plan-annotate.py --test` and `python3 plugins/planning/scripts/plan-review-hook.py --test`
 
 **plan-review agent** — automated plan quality reviewer. Analyzes plans for problem definition, solution correctness, scope creep, over-engineering, testing requirements, task granularity, and convention adherence. Used by the plan command's "Auto review" option. Outputs a structured report with severity-rated findings and an APPROVE/NEEDS REVISION verdict.
 

@@ -4,6 +4,12 @@ This repo ships independent Claude Code plugins. Version headings use values fro
 
 Entries are sorted by plugin version date, newest first.
 
+## planning v3.12.3 - 2026-12-24
+
+### Other
+
+- `plan-review-hook.py --test` runs embedded tests for the `ExitPlanMode` hook: the disable flag, a review with and without annotations, a failed launcher, and the `$EDITOR` fallback when revdiff is not installed. CI runs them. The hook behaves as before
+
 ## release-tools v2.0.11 - 2026-12-19
 
 ### Bug Fixes
