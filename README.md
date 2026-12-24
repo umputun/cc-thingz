@@ -270,7 +270,7 @@ Or at the user level (applies to all projects). To find `<plugin-id>`, run `ls ~
 ```
 Same pattern works for any prompt or agent file — just mirror the path under the override directory.
 
-Nothing is copied into the override directories automatically. Installs before planning 3.10.0 did seed the user-level directory with copies of every bundled prompt and agent — those copies still shadow the bundled defaults and no longer track upgrades, so check `~/.claude/plugins/data/<plugin-id>/` and delete anything you did not deliberately edit.
+Nothing is copied into the override directories automatically. Installs before planning 3.10.0 did seed the user-level directory with copies of every bundled prompt and agent — those copies still shadow the bundled defaults and no longer track upgrades. If you never customized anything in the `prompts/` or `agents/` directories under `~/.claude/plugins/data/<plugin-id>/`, you can delete both directories. Otherwise, remove only copies you know are untouched and keep anything you're unsure about.
 
 To start from the bundled version of a file, use the `customize-file.sh` helper, which copies it into place and prints the destination. `${CLAUDE_PLUGIN_ROOT}` and `${CLAUDE_PLUGIN_DATA}` only expand inside plugin-loaded skill files, so spell both paths out when running this yourself:
 ```bash

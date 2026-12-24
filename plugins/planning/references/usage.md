@@ -65,7 +65,9 @@ Prompts and agent definitions use a three-layer override chain:
 
 Nothing is copied anywhere automatically. Installs before planning 3.10.0 did seed `$CLAUDE_PLUGIN_DATA` with
 copies of every bundled prompt and agent — those copies still shadow the bundled defaults and no longer track
-upgrades, so check that directory and delete anything you did not deliberately edit.
+upgrades. If you never customized anything in `$CLAUDE_PLUGIN_DATA/prompts/` or `$CLAUDE_PLUGIN_DATA/agents/`,
+you can delete both directories. Otherwise, remove only copies you know are untouched and keep anything you're
+unsure about.
 
 To customize a file, copy it into an override path first with the `customize-file.sh` helper. The runnable commands,
 and what an override commits you to, are in the **Customization** paragraph of the project README:
