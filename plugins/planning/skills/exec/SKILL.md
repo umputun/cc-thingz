@@ -196,7 +196,7 @@ Loop up to `review_iterations` times (userConfig, default: 5). Track the current
 
 3. **If ALL agents reported zero issues** → report "Review phase 1: clean" and proceed to the next phase.
 
-4. **Spawn a fixer agent** — resolve `prompts/fixer.md` through the override chain. Launch with `mode: "bypassPermissions"`, `subagent_type: "general-purpose"`, `model: SUBAGENT_MODEL` when non-empty. Pass the FULL unedited review output as FINDINGS_LIST — the fixer decides what's real, not you.
+4. **Spawn a fixer agent** — resolve `prompts/fixer.md` through the override chain. Launch with `description: "Fixer for phase 1"`, `mode: "bypassPermissions"`, `subagent_type: "general-purpose"`, `model: SUBAGENT_MODEL` when non-empty. Pass the FULL unedited review output as FINDINGS_LIST — the fixer decides what's real, not you.
 
 5. **After fixer returns** → show the "FIXES:" section to the user. Report "Review phase 1: iteration N fixes applied". Check for uncommitted changes: detect VCS with `vcs=$(bash ${CLAUDE_PLUGIN_ROOT}/skills/exec/scripts/detect-vcs.sh)`, then run `git status --porcelain` for `git` or `hg status` for `hg`. If output is non-empty, show every reported path and warn that these uncommitted changes are absent from the committed branch diff used by the next review. This is report-only: do not retry, abort, or commit leftovers because of this check. Loop back to step 1.
 
@@ -216,7 +216,7 @@ Run once (no loop):
 
 3. **If no issues found** → report "Smells analysis: clean" and proceed to the next phase.
 
-4. **Spawn a fixer agent** — resolve `prompts/fixer.md` through the override chain. Launch with `mode: "bypassPermissions"`, `subagent_type: "general-purpose"`, `model: SUBAGENT_MODEL` when non-empty. Pass the FULL smells output as FINDINGS_LIST.
+4. **Spawn a fixer agent** — resolve `prompts/fixer.md` through the override chain. Launch with `description: "Fixer - smells"`, `mode: "bypassPermissions"`, `subagent_type: "general-purpose"`, `model: SUBAGENT_MODEL` when non-empty. Pass the FULL smells output as FINDINGS_LIST.
 
 5. **After fixer returns** → report fixes to user. Check for uncommitted changes: detect VCS with `vcs=$(bash ${CLAUDE_PLUGIN_ROOT}/skills/exec/scripts/detect-vcs.sh)`, then run `git status --porcelain` for `git` or `hg status` for `hg`. If output is non-empty, show every reported path and warn that these uncommitted changes are absent from the committed branch diff used by the next review. This is report-only: do not retry, abort, or commit leftovers because of this check. Proceed to the next phase.
 
@@ -262,7 +262,7 @@ If `external_review_iterations` reached with critical/major issues still found, 
 
 Report to user: "--- Review phase 4: critical/major only (single pass) ---"
 
-Same structure as step 7 but with `REVIEW_PHASE` set to `critical`. Resolve `prompts/review.md` and follow its playbook FROM THIS MAIN SESSION — launch 2 parallel review agents (quality, implementation) focusing on critical/major issues only. Subagents do not have Agent tool access, so the fanout MUST be initiated from the main orchestrator. Same fixer flow — pass findings to fixer, show FIXES to user.
+Same structure as step 7 but with `REVIEW_PHASE` set to `critical`. Resolve `prompts/review.md` and follow its playbook FROM THIS MAIN SESSION — launch 2 parallel review agents (quality, implementation) focusing on critical/major issues only. Subagents do not have Agent tool access, so the fanout MUST be initiated from the main orchestrator. Same fixer flow, but with `description: "Fixer for phase 4"` — pass findings to fixer, show FIXES to user.
 
 ### Step 11. Finalize
 

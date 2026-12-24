@@ -30,6 +30,7 @@ Group subagents by phase using the `description` field:
 - "Fixer - smells" → Smells fixer
 - "Fixer - external review", "Fixer - codex", "Codex fixer" → Review phase 3 external review fixer
 - "QA critical pass", "Implementation critical pass" → Review phase 4 critical-only
+- "Fixer for phase 4" → Review phase 4 fixer
 - "Finalize" → Finalize
 
 A phase's parallel execution detection: if all agents within a phase have meta mtimes within ~10s of each other, mark "parallel". Otherwise "sequential" with the total spread.

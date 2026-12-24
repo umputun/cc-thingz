@@ -18,6 +18,7 @@ import unittest
 ROOT = Path(sys.argv.pop())
 EXEC = ROOT / "plugins/planning/skills/exec"
 SKILL = (EXEC / "SKILL.md").read_text()
+STATS = (EXEC / "references/prompts/stats.md").read_text()
 
 
 class ExecWorkflowTests(unittest.TestCase):
@@ -43,6 +44,19 @@ class ExecWorkflowTests(unittest.TestCase):
                     "report-only: do not retry, abort, or commit leftovers",
                 ):
                     self.assertIn(expected, instruction)
+
+    def test_each_fixer_description_has_a_stats_group(self):
+        for step, marker, description, group in (
+            (7, "**Spawn a fixer agent**", "Fixer for phase 1", "Review phase 1 fixer"),
+            (8, "**Spawn a fixer agent**", "Fixer - smells", "Smells fixer"),
+            (9, "**Spawn a fixer agent**", "Fixer - external review", "Review phase 3 external review fixer"),
+            (10, "Same fixer flow", "Fixer for phase 4", "Review phase 4 fixer"),
+        ):
+            with self.subTest(step=step):
+                section = SKILL.split(f"### Step {step}.", 1)[1].split("\n### Step ", 1)[0]
+                instruction = next(line for line in section.splitlines() if marker in line)
+                self.assertIn(f'`description: "{description}"`', instruction)
+                self.assertRegex(STATS, rf'(?m)^- .*"{re.escape(description)}".* → {re.escape(group)}$')
 
     def test_external_review_includes_committed_fixes(self):
         with tempfile.TemporaryDirectory() as work:

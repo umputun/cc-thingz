@@ -4,6 +4,12 @@ This repo ships independent Claude Code plugins. Version headings use values fro
 
 Entries are sorted by plugin version date, newest first.
 
+## planning v3.12.4 - 2026-12-24
+
+### Bug Fixes
+
+- exec: the stats summary can place every fixer run under its phase. It groups subagents by their description, but only the external review fixer had a fixed one, and the phase 4 fixer had no group at all, so a fixer's tokens and time could land in the wrong row or in none. Each fixer now starts with a fixed description that the stats prompt lists
+
 ## planning v3.12.3 - 2026-12-24
 
 ### Other
