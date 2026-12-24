@@ -51,6 +51,7 @@ jobs:
       - name: Run python tests
         run: |
           python3 plugins/planning/scripts/plan-annotate.py --test
+          python3 plugins/planning/scripts/plan-review-hook.py --test
           python3 plugins/review/skills/git-review/scripts/git-review.py --test
           python3 .github/scripts/check-frontmatter.py --test
           python3 .github/scripts/check-plugin-paths.py --test

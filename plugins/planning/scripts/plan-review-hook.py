@@ -15,6 +15,10 @@ requirements:
   - revdiff path: agterm, tmux, zellij, herdr, orca, kitty, wezterm, kaku,
     cmux, ghostty, iTerm2, or emacs vterm
   - $EDITOR fallback (plan-annotate.py): agterm, tmux, kitty, or wezterm
+
+usage:
+    plan-review-hook.py            run as the ExitPlanMode hook, event JSON on stdin
+    plan-review-hook.py --test     run unit tests
 """
 
 import json
@@ -92,6 +96,10 @@ def try_revdiff(plan_content: str, plugin_root: str) -> str | None:
 
 
 def main() -> None:
+    if sys.argv[1:] == ["--test"]:
+        run_tests()
+        return
+
     plan_content = read_plan_from_stdin()
     if not plan_content:
         make_response("ask", "no plan content in hook event")
@@ -139,6 +147,105 @@ def main() -> None:
         print(output)
     else:
         make_response("ask", "plan reviewed, no changes")
+
+
+def run_tests() -> None:
+    """run embedded unit tests."""
+    import contextlib
+    import io
+    import unittest
+    from unittest import mock
+
+    plan = "# Plan\n- task 1\n"
+
+    class TestHook(unittest.TestCase):
+        def setUp(self) -> None:
+            root = tempfile.TemporaryDirectory()
+            self.addCleanup(root.cleanup)
+            self.root = root.name
+            self.launcher = Path(root.name) / "scripts" / "launch-plan-review.sh"
+            self.annotate = Path(root.name) / "scripts" / "plan-annotate.py"
+            self.launcher.parent.mkdir()
+            self.launcher.touch()
+            self.annotate.touch()
+
+        def run_hook(
+            self, revdiff: bool, stdout: str = "", returncode: int = 0, env: dict[str, str] | None = None
+        ) -> tuple[int, str, str]:
+            self.commands: list[list[str]] = []
+            self.stdin = ""
+            self.plan_file = Path()
+            self.plan_seen = ""
+
+            def fake_run(cmd: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+                self.commands.append(cmd)
+                self.stdin = str(kwargs.get("input", ""))
+                if cmd[0] == str(self.launcher):
+                    self.plan_file = Path(cmd[1])
+                    self.plan_seen = self.plan_file.read_text()
+                return subprocess.CompletedProcess(cmd, returncode, stdout=stdout, stderr="")
+
+            clean = {k: v for k, v in os.environ.items() if k != "PLANNING_DISABLE_REVDIFF"}
+            event = json.dumps({"tool_input": {"plan": plan}})
+            code, out, err = 0, io.StringIO(), io.StringIO()
+            with mock.patch.dict(os.environ, {**clean, "CLAUDE_PLUGIN_ROOT": self.root, **(env or {})}, clear=True), \
+                    mock.patch("sys.argv", ["plan-review-hook.py"]), \
+                    mock.patch("sys.stdin", io.StringIO(event)), \
+                    mock.patch("shutil.which", return_value="/usr/bin/revdiff" if revdiff else None), \
+                    mock.patch("subprocess.run", side_effect=fake_run), \
+                    contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                try:
+                    main()
+                except SystemExit as e:
+                    code = int(e.code or 0)
+            return code, out.getvalue(), err.getvalue()
+
+        def assert_ask(self, code: int, out: str) -> None:
+            self.assertEqual(code, 0)
+            self.assertEqual(json.loads(out)["hookSpecificOutput"]["permissionDecision"], "ask")
+
+        def test_disabled_review_asks_without_running_a_tool(self) -> None:
+            code, out, _ = self.run_hook(revdiff=True, env={"PLANNING_DISABLE_REVDIFF": "1"})
+            self.assert_ask(code, out)
+            self.assertEqual(self.commands, [])
+
+        def test_annotations_block_with_text_on_stderr(self) -> None:
+            code, out, err = self.run_hook(revdiff=True, stdout="## plan.md:2\nuse JWT\n")
+            self.assertEqual(code, 2)
+            self.assertEqual(out, "")
+            self.assertIn("## plan.md:2\nuse JWT", err)
+
+        def test_no_annotations_asks(self) -> None:
+            code, out, _ = self.run_hook(revdiff=True)
+            self.assert_ask(code, out)
+            self.assertEqual(self.commands, [[str(self.launcher), str(self.plan_file)]])
+
+        def test_failed_launcher_asks_without_editor_fallback(self) -> None:
+            code, out, _ = self.run_hook(revdiff=True, returncode=1)
+            self.assert_ask(code, out)
+            self.assertEqual(self.commands, [[str(self.launcher), str(self.plan_file)]])
+
+        def test_launcher_gets_plan_in_temp_file_removed_after(self) -> None:
+            self.run_hook(revdiff=True)
+            self.assertEqual(self.plan_seen, plan)
+            self.assertFalse(self.plan_file.exists())
+
+        def test_no_revdiff_passes_editor_response_through(self) -> None:
+            response = json.dumps({"hookSpecificOutput": {"permissionDecision": "deny"}})
+            code, out, _ = self.run_hook(revdiff=False, stdout=response)
+            self.assertEqual(code, 0)
+            self.assertEqual(json.loads(out), json.loads(response))
+            self.assertEqual(self.commands, [[sys.executable, str(self.annotate)]])
+            self.assertEqual(json.loads(self.stdin), {"tool_input": {"plan": plan}})
+
+        def test_no_revdiff_and_empty_editor_output_asks(self) -> None:
+            code, out, _ = self.run_hook(revdiff=False)
+            self.assert_ask(code, out)
+            self.assertEqual(self.commands, [[sys.executable, str(self.annotate)]])
+
+    suite = unittest.TestLoader().loadTestsFromTestCase(TestHook)
+    result = unittest.TextTestRunner(verbosity=2).run(suite)
+    sys.exit(0 if result.wasSuccessful() else 1)
 
 
 if __name__ == "__main__":
