@@ -4,6 +4,12 @@ This repo ships independent Claude Code plugins. Version headings use values fro
 
 Entries are sorted by plugin version date, newest first.
 
+## planning v3.12.5 - 2026-12-24
+
+### Other
+
+- The README and `references/usage.md` say what to do with the prompt and agent copies left by installs before 3.10.0, which still hide the bundled versions. If you never customized anything in the user-level `prompts/` or `agents/` directories, you can delete both. Otherwise, remove only the copies you know are untouched and keep the rest. The previous note said to delete anything you did not edit, with no way to tell which files those are
+
 ## planning v3.12.4 - 2026-12-24
 
 ### Bug Fixes
