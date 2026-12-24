@@ -20,7 +20,5 @@ A harness is mechanically available if this ever changes: `tests/test-release-to
 `tests/test-exec-vcs-dispatch.sh:528` already stub CLIs with `PATH="$STUB_DIR:$PATH"`, and a stub terminal
 CLI plus a stub `revdiff` would cover handle parsing, the create-failure exit, and the close call.
 
-Revisit when the launcher's failure contract is reworked - see
-[sentinel-wait-hangs-the-session.md](sentinel-wait-hangs-the-session.md) and
-[overlay-failure-reads-as-empty-review.md](overlay-failure-reads-as-empty-review.md). Changing what all
-eight sentinel loops do is the point where a harness pays for itself; adding one now is not.
+Revisit when the launcher's failure contract is reworked. Changing what all eight sentinel loops do is
+the point where a harness pays for itself; adding one now is not.
