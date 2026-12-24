@@ -10,7 +10,7 @@ Every sentinel-based backend in `launch-plan-review.sh` blocks on `while [ ! -f 
 revdiff reaches `touch "$SENTINEL"`, the loop never exits. Eight blocks share it: zellij `:118`, herdr
 `:184`, orca `:233`, kitty `:256`, wezterm `:281`, cmux `:314`, ghostty `:358`, iTerm2 `:421`.
 
-The caller has no escape either. `plan-review-hook.py:78` and `:132` run the launcher with
+The caller has no escape either. `plan-review-hook.py:try_revdiff` and `:main` run the launcher with
 `timeout=345600` - four days - so the Claude Code session sits with no output until someone kills it.
 
 Reachable by closing the overlay tab or window instead of quitting revdiff with `q`, quitting the terminal
