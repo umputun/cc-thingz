@@ -4,22 +4,22 @@ This repo ships independent Claude Code plugins. Version headings use values fro
 
 Entries are sorted by plugin version date, newest first.
 
-## planning v3.12.8 - 2027-01-02
+## planning v3.12.8 - 2027-01-01
 
 ### Bug Fixes
 
 - exec: a new isolated worktree starts from the current commit. Claude Code starts a new worktree from `origin/<default-branch>` by default, so commits that were not pushed yet, the plan itself included, were missing there. Exec now creates the feature branch on the commit the run was started from. A worktree resumed from an earlier run keeps its commits. In both cases exec stops when the worktree is on another branch or has no plan file, and it asks to commit the plan first when the starting commit does not contain it
-- make: the external plan reviewer waits for a review that Claude Code moved to the background, instead of taking the notice about it for the result
 
 ### Other
 
-- exec: the review playbook no longer says that parallel agents block the session. Claude Code runs them in the background, so it now says to wait for all final reports
+- exec: the review playbook no longer says that parallel agents block the session. Claude Code can run them in the background, so it now says to wait for all final reports
+- make: the external plan reviewer's instructions say to wait when Claude Code moves a long review to the background, and not to read the notice about it as the result
 
-## thinking-tools v1.2.5 - 2027-01-02
+## thinking-tools v1.2.5 - 2027-01-01
 
 ### Other
 
-- dialectic: the skill no longer says that the two agents block the session. Claude Code runs them in the background, so it now says to wait for both final reports
+- dialectic: the skill no longer says that the two agents block the session. Claude Code can run them in the background, so it now says to wait for both final reports
 
 ## planning v3.12.7 - 2027-01-01
 
