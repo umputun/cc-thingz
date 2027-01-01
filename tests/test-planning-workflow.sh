@@ -58,6 +58,47 @@ class ExecWorkflowTests(unittest.TestCase):
                 self.assertIn(f'`description: "{description}"`', instruction)
                 self.assertRegex(STATS, rf'(?m)^- .*"{re.escape(description)}".* → {re.escape(group)}$')
 
+    def test_worktree_branch_keeps_unpushed_plan(self):
+        with tempfile.TemporaryDirectory() as work:
+            env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+            repo = Path(work) / "repo"
+
+            def git(*args, cwd=repo):
+                return subprocess.run(
+                    ["git", *args], cwd=cwd, env=env, check=True,
+                    capture_output=True, text=True,
+                ).stdout.strip()
+
+            git("init", "-q", "--bare", "-b", "main", "origin.git", cwd=work)
+            git("init", "-q", "-b", "main", "repo", cwd=work)
+            git("config", "user.name", "Test")
+            git("config", "user.email", "test@example.com")
+            git("remote", "add", "origin", f"{work}/origin.git")
+            git("commit", "-q", "--allow-empty", "-m", "Initial")
+            git("push", "-q", "origin", "main")
+            (repo / "plan.md").write_text("### Task 1: x\n")
+            git("add", "plan.md")
+            git("commit", "-qm", "Add plan")
+            start = git("rev-parse", "HEAD")
+            worktree = repo / ".claude/worktrees/feature"
+            git("worktree", "add", "-q", "-b", "worktree-feature", str(worktree), "origin/main")
+
+            section = SKILL.split("### Step 2.", 1)[1].split("\n### Step ", 1)[0]
+            instruction = next(line for line in section.splitlines() if line.startswith("4. "))
+            commands = re.findall(r"`(git -C <worktree_path> [^`]*)`", instruction)
+            self.assertTrue(commands, "No branch command found")
+            for command in commands:
+                for name, value in (
+                    ("<worktree_path>", str(worktree)), ("<name>", "feature"), ("<start_commit>", start),
+                ):
+                    command = command.replace(name, value)
+                git(*shlex.split(command)[1:])
+
+            self.assertTrue((worktree / "plan.md").exists())
+            self.assertEqual(git("branch", "--show-current", cwd=worktree), "feature")
+            self.assertEqual(git("branch", "--show-current"), "main")
+            self.assertEqual(git("branch", "--list", "worktree-feature"), "")
+
     def test_external_review_includes_committed_fixes(self):
         with tempfile.TemporaryDirectory() as work:
             env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")

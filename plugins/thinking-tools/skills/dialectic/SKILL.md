@@ -13,7 +13,7 @@ Objective analysis of a statement by running two agents with opposing goals in p
 
 ### Step 1: Launch Parallel Agents
 
-**CRITICAL: Both Task tool calls MUST be in a single message for true parallel execution.** Do NOT use run_in_background. Do NOT launch sequentially. Foreground agents in the same message run in parallel and block until both complete.
+**CRITICAL: Both Task tool calls MUST be in a single message for true parallel execution.** Do NOT launch sequentially. Claude Code may run the agents in the background: wait for the final reports of both before step 2.
 
 **Agent 1 (Thesis)** — find all POSITIVE evidence:
 - what works well, improvements, correct patterns
