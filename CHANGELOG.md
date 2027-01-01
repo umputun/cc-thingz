@@ -4,6 +4,18 @@ This repo ships independent Claude Code plugins. Version headings use values fro
 
 Entries are sorted by plugin version date, newest first.
 
+## planning v3.12.6 - 2027-01-02
+
+### Bug Fixes
+
+- make: "Auto review" starts the two review agents under their full names, `planning:plan-review` and `planning:external-plan-review`. Claude Code does not find a plugin agent under its short name, so the first attempt failed with `Agent type 'plan-review' not found`
+- exec: subagents are no longer started with `mode: "bypassPermissions"`. Claude Code has ignored the parameter since 2.1.212 and gives subagents the permission mode of the session, so it only looked as if a run could not stop at a permission prompt. The README now says to start the run in a mode that does not stop for prompts
+- exec, make: the task list is used only when the task tools are available. Claude Code does not offer them on newer models by default since 2.1.233, so exec could not follow its own step 3, and make asked for `TodoWrite`
+
+### Other
+
+- The README, `references/usage.md` and the exec prompts no longer say that subagents never have the Agent tool. Since Claude Code 2.1.219 they have it by default. The review fanout still runs from the main session, which works either way
+
 ## planning v3.12.5 - 2026-12-24
 
 ### Other
