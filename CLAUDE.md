@@ -56,7 +56,7 @@ Things to make Claude Code even better — hooks, skills, and commands, organize
 
 - **Subagents may have no Agent tool** — verified empirically: on Claude Code 2.1.140 a spawned `general-purpose` subagent invoking `ToolSearch("select:Task")` got "No matching deferred tools found", on 2.1.358 it has the tool. Since 2.1.219 nesting is on by default up to depth 3, and `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1` turns it off, so a prompt must not rely on it.
 - **Implication for prompt design**: any prompt that needs to fan out parallel subagents must be executed by the main session orchestrator, not given to a spawned subagent. Example: `plugins/planning/skills/exec/references/prompts/review.md` is a playbook that the orchestrator reads and follows directly (per SKILL.md steps 7 and 10) — never passed to a subagent as its prompt.
-- **Single-subagent prompts are fine** — `task.md`, `fixer.md`, `finalizer.md`, `codex-review.md`, `agents/smells.txt` all run as spawned subagents because they perform leaf work (no further spawning needed). Multi-level orchestration must collapse to one level via the main session.
+- **Single-subagent prompts are fine** — `task.md`, `fixer.md`, `finalizer.md`, `agents/smells.txt` all run as spawned subagents because they perform leaf work (no further spawning needed). Multi-level orchestration must collapse to one level via the main session.
 
 ## Custom Rules Injection
 

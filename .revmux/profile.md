@@ -50,5 +50,5 @@ constructs that shellcheck already passes and that work on bash 3.2 and later.
 - scripts are `#!/bin/bash` and invoked with `bash`, never `sh`
 - markdown under `plugins/` is instructions for an agent, not documentation for a person. Judge it on
   whether an agent following it literally does the right thing
-- subagents cannot spawn subagents, so any prompt needing parallel fan-out is executed by the main session
-  rather than handed to a spawned agent
+- subagents may be unable to spawn subagents, depending on the Claude Code version and its settings, so any
+  prompt needing parallel fan-out is executed by the main session rather than handed to a spawned agent

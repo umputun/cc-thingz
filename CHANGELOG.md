@@ -4,12 +4,23 @@ This repo ships independent Claude Code plugins. Version headings use values fro
 
 Entries are sorted by plugin version date, newest first.
 
-## planning v3.12.6 - 2027-01-02
+## planning v3.12.7 - 2027-01-01
+
+### Bug Fixes
+
+- exec: the last line of a run says what happened. It always read "reviews passed, branch finalized", also when the external review failed, a review stopped at its iteration limit, or finalize was skipped or failed. It now names each such phase with its outcome
+
+### Other
+
+- The README no longer says that auto mode never stops for a permission prompt: an ask rule or repeated blocks can still stop a run. It lists the two review agents under the names Claude Code finds, `planning:plan-review` and `planning:external-plan-review`
+- The README and `references/usage.md` no longer count `codex-review.md` among the prompts that run as subagents. It goes to the external review tool
+
+## planning v3.12.6 - 2027-01-01
 
 ### Bug Fixes
 
 - make: "Auto review" starts the two review agents under their full names, `planning:plan-review` and `planning:external-plan-review`. Claude Code does not find a plugin agent under its short name, so the first attempt failed with `Agent type 'plan-review' not found`
-- exec: subagents are no longer started with `mode: "bypassPermissions"`. Claude Code has ignored the parameter since 2.1.212 and gives subagents the permission mode of the session, so it only looked as if a run could not stop at a permission prompt. The README now says to start the run in a mode that does not stop for prompts
+- exec: subagents are no longer started with `mode: "bypassPermissions"`. Claude Code has ignored the parameter since 2.1.212 and gives subagents the permission mode of the session, so it only looked as if a run could not stop at a permission prompt. The README now says to start the run in a mode that does not stop for prompts. Before 2.1.212 the parameter still worked, so there a run can now stop at a prompt it used to skip
 - exec, make: the task list is used only when the task tools are available. Claude Code does not offer them on newer models by default since 2.1.233, so exec could not follow its own step 3, and make asked for `TodoWrite`
 
 ### Other
