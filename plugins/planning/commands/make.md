@@ -340,8 +340,8 @@ then use AskUserQuestion:
     }]
   }
   ```
-  - **Plan-review agent**: launch plan-review agent (Task tool with subagent_type=plan-review).
-  - **External reviewer**: launch the external-plan-review agent (Task tool with subagent_type=external-plan-review), passing the plan file path. It returns a status line and, when there are findings, the reviewer's findings verbatim.
+  - **Plan-review agent**: launch plan-review agent (Task tool with subagent_type=planning:plan-review).
+  - **External reviewer**: launch the external-plan-review agent (Task tool with subagent_type=planning:external-plan-review), passing the plan file path. It returns a status line and, when there are findings, the reviewer's findings verbatim.
     - skipped or failed: show the status line to the user.
     - no issues found: tell the user.
     - findings: show each finding with your own assessment. The reviewer did not see this conversation, so a finding may already be settled by what the user decided, or be noise. Ask the user which findings to apply with AskUserQuestion, `multiSelect: true`: each question offers at most 3 findings plus a "None of these" option. With more findings, ask several questions in one call, and further calls past 4 questions. Every finding is offered, none dropped to fit. Revise the plan file for the selected findings.
@@ -361,7 +361,7 @@ then use AskUserQuestion:
     }]
   }
   ```
-  - **Interactive**: begin implementing task 1 interactively in this session. Use TodoWrite tool to track progress and mark todos completed immediately (do not batch)
+  - **Interactive**: begin implementing task 1 interactively in this session. Track progress in the plan's checkboxes, and in the task list too when the TaskCreate tool is available. Mark items completed immediately (do not batch)
   - **Autonomous**: invoke `/planning:exec <plan-file-path>` for autonomous execution with multi-phase review
 - **Done**: commit plan with message like "docs: add <topic> implementation plan", stop
 

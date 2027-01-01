@@ -111,7 +111,7 @@ In BOTH cases: invoke the AskUserQuestion tool **now**, do not generate text fir
 
 ### Step 3. Create task list
 
-ALWAYS create tasks using TaskCreate before starting any work. Create one task per plan Task section plus review phases:
+When the TaskCreate tool is available, ALWAYS create tasks before starting any work: one per plan Task section plus review phases. Claude Code does not offer the task tools on every model; without them, skip this step and every `TaskUpdate` — the plan's checkboxes and the progress file carry the state.
 
 For each `### Task N:` section in the plan:
 - `TaskCreate(subject="Task N: <title>", description="<checkbox items>", activeForm="Executing task N...")`
@@ -161,7 +161,6 @@ Repeat until no `[ ]` checkboxes remain in any Task section:
      - [ ] Either log and exit or handle gracefully
      ```
 5. **Spawn a subagent** using Agent tool with:
-   - `mode: "bypassPermissions"`
    - `subagent_type: "general-purpose"`
    - `model: SUBAGENT_MODEL` when non-empty (see Subagent Model)
    - The task prompt from `prompts/task.md`, with all placeholders substituted as described in the Placeholder Substitution section above (including `USER_RULES`)
@@ -186,7 +185,7 @@ Report to user: "--- Review phase 1: comprehensive ---"
 
 Loop up to `review_iterations` times (userConfig, default: 5). Track the current iteration number:
 
-1. **Read review.md as a playbook (NOT as a subagent prompt)** — resolve `prompts/review.md` through the override chain and read it from this main session. It tells YOU (the orchestrator) which specialist agents to fan out for the current `REVIEW_PHASE`. Substitute `DEFAULT_BRANCH`, `PLAN_FILE_PATH`, `PROGRESS_FILE_PATH`, `${CLAUDE_PLUGIN_ROOT}`, and `REVIEW_PHASE` in the resolved content. Then follow the playbook FROM THIS SESSION: launch the specified Agent tool calls in a single message for parallel execution. Subagents do not have Agent tool access, so the fanout MUST be initiated from the main orchestrator.
+1. **Read review.md as a playbook (NOT as a subagent prompt)** — resolve `prompts/review.md` through the override chain and read it from this main session. It tells YOU (the orchestrator) which specialist agents to fan out for the current `REVIEW_PHASE`. Substitute `DEFAULT_BRANCH`, `PLAN_FILE_PATH`, `PROGRESS_FILE_PATH`, `${CLAUDE_PLUGIN_ROOT}`, and `REVIEW_PHASE` in the resolved content. Then follow the playbook FROM THIS SESSION: launch the specified Agent tool calls in a single message for parallel execution. Subagents may not have the Agent tool, so the fanout MUST be initiated from the main orchestrator.
    - **Iteration 1**: set `REVIEW_PHASE` to `comprehensive`. Per the playbook, launch 5 parallel review agents (quality, implementation, testing, simplification, documentation).
    - **Iteration 2 and later**: set `REVIEW_PHASE` to `critical`. Per the playbook, launch 2 parallel review agents (quality, implementation) focused on critical/major issues only. Before this iteration, report to user: "--- Review phase 1: critical re-check (iteration N) ---"
 
@@ -196,7 +195,7 @@ Loop up to `review_iterations` times (userConfig, default: 5). Track the current
 
 3. **If ALL agents reported zero issues** → report "Review phase 1: clean" and proceed to the next phase.
 
-4. **Spawn a fixer agent** — resolve `prompts/fixer.md` through the override chain. Launch with `description: "Fixer for phase 1"`, `mode: "bypassPermissions"`, `subagent_type: "general-purpose"`, `model: SUBAGENT_MODEL` when non-empty. Pass the FULL unedited review output as FINDINGS_LIST — the fixer decides what's real, not you.
+4. **Spawn a fixer agent** — resolve `prompts/fixer.md` through the override chain. Launch with `description: "Fixer for phase 1"`, `subagent_type: "general-purpose"`, `model: SUBAGENT_MODEL` when non-empty. Pass the FULL unedited review output as FINDINGS_LIST — the fixer decides what's real, not you.
 
 5. **After fixer returns** → show the "FIXES:" section to the user. Report "Review phase 1: iteration N fixes applied". Check for uncommitted changes: detect VCS with `vcs=$(bash ${CLAUDE_PLUGIN_ROOT}/skills/exec/scripts/detect-vcs.sh)`, then run `git status --porcelain` for `git` or `hg status` for `hg`. If output is non-empty, show every reported path and warn that these uncommitted changes are absent from the committed branch diff used by the next review. This is report-only: do not retry, abort, or commit leftovers because of this check. Loop back to step 1.
 
@@ -208,7 +207,7 @@ Report to user: "--- Review phase 2: code smells analysis ---"
 
 Run once (no loop):
 
-1. **Spawn a smells agent** — resolve `agents/smells.txt` through the override chain. Launch one Agent tool call with `mode: "bypassPermissions"`, `subagent_type: "general-purpose"`, `model: SUBAGENT_MODEL` when non-empty, and the resolved agent prompt.
+1. **Spawn a smells agent** — resolve `agents/smells.txt` through the override chain. Launch one Agent tool call with `subagent_type: "general-purpose"`, `model: SUBAGENT_MODEL` when non-empty, and the resolved agent prompt.
 
 2. **Collect findings** — after the agent returns, report to user with a compact list of findings (one line per finding). Log findings to progress file:
    `bash ${CLAUDE_PLUGIN_ROOT}/skills/exec/scripts/append-progress.sh <progress-file> "review phase 2: findings"`
@@ -216,7 +215,7 @@ Run once (no loop):
 
 3. **If no issues found** → report "Smells analysis: clean" and proceed to the next phase.
 
-4. **Spawn a fixer agent** — resolve `prompts/fixer.md` through the override chain. Launch with `description: "Fixer - smells"`, `mode: "bypassPermissions"`, `subagent_type: "general-purpose"`, `model: SUBAGENT_MODEL` when non-empty. Pass the FULL smells output as FINDINGS_LIST.
+4. **Spawn a fixer agent** — resolve `prompts/fixer.md` through the override chain. Launch with `description: "Fixer - smells"`, `subagent_type: "general-purpose"`, `model: SUBAGENT_MODEL` when non-empty. Pass the FULL smells output as FINDINGS_LIST.
 
 5. **After fixer returns** → report fixes to user. Check for uncommitted changes: detect VCS with `vcs=$(bash ${CLAUDE_PLUGIN_ROOT}/skills/exec/scripts/detect-vcs.sh)`, then run `git status --porcelain` for `git` or `hg status` for `hg`. If output is non-empty, show every reported path and warn that these uncommitted changes are absent from the committed branch diff used by the next review. This is report-only: do not retry, abort, or commit leftovers because of this check. Proceed to the next phase.
 
@@ -262,7 +261,7 @@ If `external_review_iterations` reached with critical/major issues still found, 
 
 Report to user: "--- Review phase 4: critical/major only (single pass) ---"
 
-Same structure as step 7 but with `REVIEW_PHASE` set to `critical`. Resolve `prompts/review.md` and follow its playbook FROM THIS MAIN SESSION — launch 2 parallel review agents (quality, implementation) focusing on critical/major issues only. Subagents do not have Agent tool access, so the fanout MUST be initiated from the main orchestrator. Same fixer flow, but with `description: "Fixer for phase 4"` — pass findings to fixer, show FIXES to user.
+Same structure as step 7 but with `REVIEW_PHASE` set to `critical`. Resolve `prompts/review.md` and follow its playbook FROM THIS MAIN SESSION — launch 2 parallel review agents (quality, implementation) focusing on critical/major issues only. Subagents may not have the Agent tool, so the fanout MUST be initiated from the main orchestrator. Same fixer flow, but with `description: "Fixer for phase 4"` — pass findings to fixer, show FIXES to user.
 
 ### Step 11. Finalize
 
@@ -274,13 +273,13 @@ After all reviews pass, rebase and clean up commits.
 
 Report to user: "--- Finalize: rebase and clean up commits ---"
 
-Spawn one Agent tool call with `mode: "bypassPermissions"`, `subagent_type: "general-purpose"`, `model: SUBAGENT_MODEL` when non-empty, and the prompt from `prompts/finalizer.md`. Replace `DEFAULT_BRANCH`, `PLAN_FILE_PATH`, and `PROGRESS_FILE_PATH`.
+Spawn one Agent tool call with `subagent_type: "general-purpose"`, `model: SUBAGENT_MODEL` when non-empty, and the prompt from `prompts/finalizer.md`. Replace `DEFAULT_BRANCH`, `PLAN_FILE_PATH`, and `PROGRESS_FILE_PATH`.
 
 This is best-effort — if rebase fails, report the issue but don't block completion.
 
 ### Step 12. Stats summary
 
-After finalize (or after step 11 was skipped on hg/disabled), spawn one Agent tool call with `mode: "bypassPermissions"`, `subagent_type: "general-purpose"`, `model: SUBAGENT_MODEL` when non-empty, and the prompt from `prompts/stats.md`. Replace `DEFAULT_BRANCH` and `PROGRESS_FILE_PATH` in the resolved content.
+After finalize (or after step 11 was skipped on hg/disabled), spawn one Agent tool call with `subagent_type: "general-purpose"`, `model: SUBAGENT_MODEL` when non-empty, and the prompt from `prompts/stats.md`. Replace `DEFAULT_BRANCH` and `PROGRESS_FILE_PATH` in the resolved content.
 
 The stats agent reads this session's main log + subagent logs from `~/.claude/projects/<cwd-encoded>/`, aggregates per-phase token/duration/tool-use counts, runs `git diff --shortstat DEFAULT_BRANCH...HEAD` for branch churn, and returns a compact markdown report.
 
