@@ -57,7 +57,7 @@ If nothing found: NO ISSUES FOUND.
 
 ## Step 3: Run the reviewer
 
-Run via Bash in the foreground with `timeout: 600000`:
+Run via Bash with `timeout: 600000`:
 
 ```bash
 bash ${CLAUDE_PLUGIN_ROOT}/skills/exec/scripts/run-external-review.sh '${user_config.external_review_cmd}' "$(cat /tmp/external-plan-review-<plan-name>.txt)" 2>/tmp/external-plan-review-<plan-name>.err
@@ -70,11 +70,15 @@ codex, while unquoted bash aborts with `bad substitution`.
 stderr goes to its own file because codex echoes the whole prompt there, and the prompt's own severity
 words would otherwise read as findings. The tool result is the reviewer's stdout only.
 
+Claude Code may move a command that runs for several minutes to the background. The call then returns a
+notice instead of a result: wait for the command to finish, and take its exit code and full stdout from
+there. Never classify the notice.
+
 ## Step 4: Classify and return
 
 Judge findings on stdout only. Read the `.err` file for rules 2 and 3. The first matching rule wins:
 
-1. The Bash call timed out or was interrupted: `External plan review: failed - reviewer did not finish`.
+1. The command timed out or was interrupted (moving to the background is neither): `External plan review: failed - reviewer did not finish`.
    Never report partial output as a result.
 2. Exit `127` and the `.err` file carries the `run-external-review:` marker: `External plan review:
    skipped - <that marker line>`.
