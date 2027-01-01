@@ -8,7 +8,7 @@ Entries are sorted by plugin version date, newest first.
 
 ### Bug Fixes
 
-- exec: a new isolated worktree starts from the current commit. Claude Code starts a new worktree from `origin/<default-branch>` by default, so commits that were not pushed yet, the plan itself included, were missing there. Exec now creates the feature branch on the commit the run was started from. A worktree resumed from an earlier run keeps its commits. In both cases exec stops when the worktree is on another branch or has no plan file
+- exec: a new isolated worktree starts from the current commit. Claude Code starts a new worktree from `origin/<default-branch>` by default, so commits that were not pushed yet, the plan itself included, were missing there. Exec now creates the feature branch on the commit the run was started from. A worktree resumed from an earlier run keeps its commits. In both cases exec stops when the worktree is on another branch or has no plan file, and it asks to commit the plan first when the starting commit does not contain it
 - make: the external plan reviewer waits for a review that Claude Code moved to the background, instead of taking the notice about it for the result
 
 ### Other

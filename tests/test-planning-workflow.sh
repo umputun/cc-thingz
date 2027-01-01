@@ -89,7 +89,7 @@ class ExecWorkflowTests(unittest.TestCase):
             self.assertTrue(commands, "No branch command found")
             for command in commands:
                 for name, value in (
-                    ("<worktree_path>", str(worktree)), ("<name>", "feature"), ("<start_commit>", start),
+                    ("<worktree_path>", shlex.quote(str(worktree))), ("<name>", "feature"), ("<start_commit>", start),
                 ):
                     command = command.replace(name, value)
                 git(*shlex.split(command)[1:])
